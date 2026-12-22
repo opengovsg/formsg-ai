@@ -29,9 +29,9 @@ Follow "Spawn the reviewers in parallel" in `/review`. Skip Approach after round
 
 Follow "Check each finding" in `/review`, then give each finding one verdict:
 
-- **Fix**: a concrete problem, and fixing it leaves the code simpler or more correct.
+- **Fix**: it passes the check, and the fix needs no decision from the user.
 - **Out of scope**: the problem existed before this change, or is on the out-of-scope list. Leave the code as it is, however easy the fix, and put it in the report.
-- **Dismiss**: it fails the check for any other reason, or the fix adds more complexity than it removes. Record the reason.
+- **Dismiss**: it fails the check for any other reason. Record the reason.
 - **Ask**: the problem comes from this change, but the fix needs a product decision, contradicts the spec, or reaches well beyond the change. Hold it for the report.
 
 Keep the verdicts in a ledger that only you see. When a cold reviewer repeats a dismissed finding, reconsider it once on the new evidence. When a *fixed* problem comes back, the approach is wrong: move it to **Ask** with an alternative design instead of patching again.
