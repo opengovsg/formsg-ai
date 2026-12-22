@@ -6,13 +6,13 @@ disable-model-invocation: true
 
 # Review loop
 
-Each **round** is a cold review, as defined in [`/review`](../review/SKILL.md), followed by a fix. Run **2 rounds**, or the number the user gives. You dispatch and judge; fresh sub-agents review and fix.
+Each **round** is a cold review followed by a fix. Read [`review/SKILL.md`](../review/SKILL.md) first: the quoted section names below refer to it, and its Report section does not apply. Run **2 rounds**, or the number the user gives. You dispatch and judge; fresh sub-agents review and fix.
 
 Spawn new reviewers every round, never a fork or a resumed one. Keep earlier findings, fixes and round numbers out of their prompts.
 
 ## Setup
 
-1. Follow "Resolve the inputs" in `/review` once, and reuse the result every round.
+1. Follow "Resolve the inputs" once, and reuse the result every round.
 2. Create a branch if you are on the default branch or a detached HEAD, then commit any uncommitted work that belongs to this change. Commits stay local.
 3. List what is intentionally out of scope: anything the user, spec, ticket or ADRs exclude or defer. Keep the list to yourself and use it when judging.
 4. Run the repo's typecheck, lint and tests, and record what already fails.
@@ -21,13 +21,13 @@ Spawn new reviewers every round, never a fork or a resumed one. Keep earlier fin
 
 ### 1. Review
 
-Follow "Spawn the reviewers in parallel" in `/review`. Skip Approach after round 1.
+Follow "Spawn the reviewers in parallel". Skip Approach after round 1.
 
-**If Approach recommends a different approach and it passes "Check each finding" in `/review`, stop before fixing anything.** Show the user the comparison table and your recommendation, and let them choose. If they switch, end the loop: the new approach needs implementing first. If they keep the current one, continue.
+**If Approach recommends a different approach and it passes "Check each finding", stop before fixing anything.** Show the user the comparison table and your recommendation, and let them choose. If they switch, end the loop: the new approach needs implementing first. If they keep the current one, continue.
 
 ### 2. Judge
 
-Follow "Check each finding" in `/review`, but give each finding one verdict instead of dropping any:
+Follow "Check each finding", but give each finding one verdict instead of dropping any:
 
 - **Fix**: it passes the check, and the fix needs no decision from the user.
 - **Out of scope**: the problem existed before this change, or is on the out-of-scope list. Leave the code as it is, however easy the fix, and put it in the report.
