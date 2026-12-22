@@ -46,9 +46,9 @@ Give one fresh sub-agent all the Fix findings (problem, location, evidence), the
 - Fix the root cause with the smallest change that meets the bar. Prefer deleting or reusing code to adding it. Suggested fixes from reviewers are optional.
 - Change only what the findings need. Report any other bug you notice instead of fixing it.
 - Preserve behaviour, except where the finding is a bug. Cover each bug with a test.
-- Run the checks from Setup, then commit only your own changes. The message describes the code change and does not mention the review.
+- Run the checks from Setup, then commit each fix separately, with only your own changes. The message describes the code change and does not mention the review.
 
-Read the resulting diff yourself. If a finding is unresolved, a check newly fails, or the diff goes beyond the findings, send the fixer back once with the exact problem. If that does not settle it, undo that fix in a new commit and move its finding to **Ask**.
+Read the resulting diff yourself. If a finding is unresolved, a check newly fails, or the diff goes beyond the findings, send the fixer back once with the exact problem. If that does not settle it, `git revert` that fix and move its finding to **Ask**.
 
 The round is done when every Fix finding is resolved or moved to Ask, and the checks show no new failures.
 
