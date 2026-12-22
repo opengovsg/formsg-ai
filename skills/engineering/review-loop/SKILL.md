@@ -30,7 +30,7 @@ Follow "Spawn the reviewers in parallel". Skip Approach after round 1.
 
 Follow "Check each finding", but give each finding one verdict instead of dropping any:
 
-- **Fix**: it passes the check, and the fix needs no decision from the user.
+- **Fix**: it passes the check, and neither Out of scope nor Ask applies.
 - **Out of scope**: the problem existed before this change, or is on the out-of-scope list. Leave the code as it is, however easy the fix, and put it in the report.
 - **Dismiss**: it fails the check for any other reason. Record the reason.
 - **Ask**: the problem comes from this change, but the fix needs a product decision, contradicts the spec, or reaches well beyond the change. Hold it for the report.
