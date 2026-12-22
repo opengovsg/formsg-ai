@@ -27,7 +27,7 @@ Writes `docs/agents/` files that tell the other skills:
 | [`/tdd`](tdd/SKILL.md) | Red-green-refactor loop; frontend slices get a visual gate against a Figma design source via Storybook |
 | [`/prepare-for-review`](prepare-for-review/SKILL.md) | Assemble a PR body and inline comments from breadcrumbs, ADRs, and the originating spec/tickets — run when implementation is done |
 | [`/review`](review/SKILL.md) | Review a branch or PR with independent reviewers for Correctness (including security), Design and Approach, and check each finding before reporting it |
-| [`/review-loop`](review-loop/SKILL.md) | Review, fix, and review again with fresh reviewers each round, until the branch is the simplest solution that adds no tech debt |
+| [`/review-loop`](review-loop/SKILL.md) | Review, fix, and review again with fresh reviewers each round, aiming for the simplest solution that adds no tech debt |
 | [`/prepare-for-review`](prepare-for-review/SKILL.md) | Assemble a PR body and inline comments from breadcrumbs, ADRs, and the originating PRD — run when implementation is done |
 | [`/make-pr`](make-pr/SKILL.md) | Write a PR body a human can understand at a glance: problem, before/after visuals, and captured evidence that the change works. Successor to `/prepare-for-review` |
 | [`/to-issues`](to-issues/SKILL.md) | Break a plan or PRD into independently-grabbable vertical-slice issues on the project issue tracker |

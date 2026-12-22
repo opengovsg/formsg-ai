@@ -1,6 +1,6 @@
 ---
 name: review-loop
-description: Review, fix, then review again with fresh reviewers each round, until the branch is the simplest solution that adds no tech debt.
+description: Review, fix, then review again with fresh reviewers each round, aiming for the simplest solution that adds no tech debt.
 argument-hint: "[PR number or base ref] [N rounds]"
 disable-model-invocation: true
 ---
