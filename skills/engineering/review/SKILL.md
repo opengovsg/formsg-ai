@@ -1,79 +1,47 @@
 ---
 name: review
-description: Review the changes since a fixed point (commit, branch, tag, or merge-base) along four independent axes — Standards, Spec, Architecture, and Divergent design — each run as a parallel sub-agent so contexts stay clean, then verified against false positives and reported side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to "review since X".
+description: Review changes with independent reviewers for Correctness (does it do what was asked, without bugs or security holes?), Design (is it simple, consistent and free of tech debt?) and Approach (is there a better way to solve the problem?), then check each finding before reporting it. Use when the user wants to review a branch, a PR or work in progress, or asks to "review since X".
 ---
 
 # Review
 
-Multi-axis review of the diff between `HEAD` and a fixed point — the PR's target branch by default (see step 1). Each axis runs as its own **parallel sub-agent** so they don't pollute each other's context. Findings are then verified against false positives and aggregated **without merging the axes** — the user evaluates each independently.
+Independent reviewers read the change **cold**: each starts with a new context window and knows only the code, the spec and the repo's docs. You resolve the inputs, then check what they find.
 
-The four axes:
+## 1. Resolve the inputs
 
-- **Standards** — does the code follow the repo's documented standards? And are those standards themselves sound, or tech debt worth flagging?
-- **Spec** — does the code faithfully implement the originating ticket or spec?
-- **Architecture** — are there deepening opportunities in the changed code? (lens of `/improve-codebase-architecture`)
-- **Divergent** — for each change, was this the best option among the alternatives, given the PR's scope?
+- **Code**: the working tree. If the PR is not checked out, create a worktree outside the repo, do everything from there, and remove it after the report: `git fetch origin pull/<n>/head && git worktree add --detach <dir> FETCH_HEAD`.
+- **Fixed point**: the commit the change started from, `git merge-base <base> HEAD`. `<base>` is the ref the user named, exactly as given. Otherwise take the PR's base branch (`gh pr view <n> --json baseRefName -q .baseRefName`), else the repo's default branch, then run `git fetch origin <branch>` and use `origin/<branch>`, because the local branch may be stale.
+- **Diff**: `git diff <fixed-point>`, plus untracked files that belong to the change. Stop if the diff is empty.
+- **Spec**: the ticket named in the commits or PR, a path the user gave, or a matching file in `docs/`, `specs/` or `.scratch/`. If there is none, continue and say so in the report.
+- **Standards**: the repo's docs on how code is written, such as `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `CONTEXT.md` and `docs/adr/`.
 
-## Process
+## 2. Spawn the reviewers in parallel
 
-### 1. Pin the fixed point
+Use one new `general-purpose` agent for each brief. Give it the directory, the diff command, any untracked files, and the paths below. Keep your own opinion of the code out of the prompt.
 
-The fixed point is the **PR's target branch** — the branch this work merges into. Don't ask; resolve it:
+- **Correctness**: [correctness.md](correctness.md) and the spec
+- **Design**: [design.md](design.md) and the standards docs
+- **Approach**: [approach.md](approach.md), the fixed point, the spec and the standards docs. With no spec, give it one sentence on the problem that does not mention the solution. Run it when the change makes a design choice, such as a new module, stored state, data shape, API or flow.
 
-- If the branch has a PR, read its base: `gh pr view --json baseRefName -q .baseRefName`.
-- No PR? Fall back to the repo's default branch: `gh repo view --json defaultBranchRef -q .defaultBranchRef.name` (usually `main`).
-- Only use something else if the user **explicitly** named a different fixed point (a commit SHA, tag, `HEAD~5`, etc.) — then pass theirs through verbatim.
+Ask Correctness and Design for each finding as: `file:line`, the quoted code, the problem and its concrete cost, the evidence, and a suggested fix. No findings is a valid result.
 
-Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, against the merge-base) — this is what gets reviewed. Note the commit list via `git log <fixed-point>..HEAD --oneline`; it's context for understanding the change and finding the spec, **not** a review target. The review is scoped to the code in the diff, not commit messages, PR titles/descriptions, or branch names.
+For a change that is only comments, formatting or docs for people, run Correctness alone. Skills, `CLAUDE.md` and other agent instructions are behaviour, so review them like code.
 
-### 2. Identify the spec source
+## 3. Check each finding
 
-Look for the originating spec, in this order:
+Open the cited code yourself. Keep a finding only when the problem is real, this change caused it, and fixing it is worth the cost at this scope. Drop:
 
-1. Ticket references in commit messages (`#123`, `Closes #45`) - fetch via project's ticket tracker.
-2. A path the user passed as an argument.
-3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch or feature.
-4. If nothing is found, ask. If there's no spec, the **Spec** axis skips and reports "no spec available".
+- code or rules that do not say what the finding claims
+- problems that existed before the change. A regression in an untouched caller, a missing requirement and a missing test all come from the change, so keep those.
+- anything a linter, formatter or typechecker catches
+- hypotheticals that no caller can reach, and matters of taste
 
-### 3. Identify the standards sources
+Merge findings that share a cause.
 
-Anything documenting how code should be written: `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `CONTEXT.md` / `CONTEXT-MAP.md`, `docs/adr/`, `STYLE.md` / `STANDARDS.md`, and config files (`eslint.config.*`, `biome.json`, `tsconfig.json` — note them but don't re-check what tooling enforces). Collect the file list; the **Standards** sub-agent reads them. Skip docs that govern commit messages or PR conventions rather than code (e.g. `commit-style.md`) — the review is scoped to code.
+For Approach, confirm that the recommended option would work in this repo and that the problem it avoids is real.
 
-### 4. Triage, then spawn the axis sub-agents in parallel
+## 4. Report
 
-**Triage first (one judgment call, no formulas):** is there anything substantive to reason about?
+List the findings under `## Correctness` and `## Design`, worst first. Under `## Approach`, give the comparison table and the recommendation. End with one line: the count for each, the worst problem, and how many you dropped.
 
-- Unambiguously cosmetic — docs/comments/formatting only, a version bump, a generated-file change → run **Standards + Spec** only; skip Architecture and Divergent. Note that you did.
-- Clearly automated or no-op (e.g. a dependabot bump that CI already gates) → skip the review with a one-line "nothing substantive to review."
-- Anything else, or any doubt → run **all four**. Bias toward running more: a one-line change can be load-bearing (a tweak to a security check is exactly the `isV4` case). Collapse only when it's obviously just cosmetic.
-
-Then send a single message with one `Agent` call per applicable axis (`general-purpose` subagent for all). **Don't read the diff or docs yourself** — stay a thin dispatcher. Tell each sub-agent to read its own brief file and follow it, passing only the diff command, the commit list (context only — not a review target), and the source paths it needs:
-
-- **Standards** → `axes/standards.md` (+ the standards-source paths from step 3)
-- **Spec** → `axes/spec.md` (+ the spec path) — skip if no spec exists; note it in the report
-- **Architecture** → `axes/architecture.md`
-- **Divergent** → `axes/divergent.md`
-
-Every brief follows the shared finding contract (`axes/_contract.md`) — a ~400-word cap and, per finding, an axis-typed disposition (a confidence score for the correctness axes; the reasoning-holds judgement for Architecture/Divergent) plus evidence — so the filter in step 5 has what it needs.
-
-### 5. Verify each finding against false positives
-
-Collect the findings the axis agents returned and run them through the gate in [FILTER.md](FILTER.md) before aggregating: independent per-finding verification for the correctness axes (Standards/Spec), dedup by file+line, and a per-axis disposition that drops the rest. The judgement axes (Architecture/Divergent) carry no verifier — their gate lives in the axis brief, so the orchestrator takes them as-is and only dedups and applies the always-drop list. This gate is what makes autonomous posting safe — a finding the author dismisses costs more credibility than a missed nit. [FILTER.md](FILTER.md) is the single source of truth for the mechanics, rubric, thresholds, and the always-drop list; follow it rather than re-deriving them here.
-
-### 6. Aggregate
-
-Present each surviving finding under its axis heading (`## Standards`, `## Spec`, `## Architecture`, `## Divergent`), lightly cleaned. Do **not** merge or rerank *across* axes — the separation is the point (the file+line dedup in step 5 is the only cross-axis merge). End with a one-line summary: surviving findings per axis, the single worst issue, and how many were dropped below threshold (no silent truncation).
-
-### 7. (Optional) Post as PR comments
-
-Only if the user asked to post. **Post one batched, fully-inline review** — every surviving finding anchored on its line(s), never an unanchored `gh pr comment`. **If nothing survived, say so — don't manufacture nits.** **If the PR was already reviewed by this tool, post only the delta, never a repost.** Skip closed/merged/draft PRs. See [COMMENTS.md](COMMENTS.md) for the mechanics, confidence display, cross-cutting handling, format, labels, AI disclaimer, empty-review path, and re-review logic rather than re-deriving them here.
-
-## Why separate axes
-
-A change can pass one axis and fail another:
-
-- Follows every standard but implements the wrong thing → **Standards pass, Spec fail.**
-- Does exactly what the ticket asked but breaks conventions → **Spec pass, Standards fail.**
-- Correct and conventional, but a shallow module or a worse-than-the-alternative choice → caught only by **Architecture** / **Divergent.**
-
-Reporting them separately stops one axis from masking another.
+Post to the PR only if the user asks, following [COMMENTS.md](COMMENTS.md).

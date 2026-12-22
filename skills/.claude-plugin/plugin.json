@@ -11,6 +11,7 @@
     "./skills/engineering/prepare-for-review",
     "./skills/engineering/make-pr",
     "./skills/engineering/review",
+    "./skills/engineering/review-loop",
     "./skills/engineering/split-prs",
     "./skills/engineering/improve-codebase-architecture",
     "./skills/general/formsg-oracle",
