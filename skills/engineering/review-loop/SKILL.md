@@ -9,13 +9,13 @@ disable-model-invocation: true
 
 Each **round** is a cold review followed by a fix. Read [`review/SKILL.md`](../review/SKILL.md) first: the quoted section names below refer to it, and its Report section does not apply. Run **2 rounds**, or the number the user gives as `N rounds`. A bare number is a PR. You dispatch and judge; fresh sub-agents review and fix.
 
-Spawn new reviewers every round, never a fork or a resumed one. Keep earlier findings, fixes and round numbers out of their prompts.
+Spawn new reviewers every round, never a fork or a resumed one. Keep earlier findings, fixes, round numbers and the out-of-scope list out of their prompts.
 
 ## Setup
 
 1. Follow "Resolve the inputs" once, and reuse the result every round.
 2. Create a branch if you are on the default branch or a detached HEAD, then commit any uncommitted work that belongs to this change. Commits stay local.
-3. List what is intentionally out of scope: anything the user, spec, ticket or ADRs exclude or defer. Keep the list to yourself and use it when judging.
+3. List what is intentionally out of scope: anything the user, spec, ticket or ADRs exclude or defer.
 4. Run the repo's typecheck, lint and tests, and record what already fails.
 
 ## Each round
@@ -35,7 +35,7 @@ Follow "Check each finding", but give each finding one verdict instead of droppi
 - **Dismiss**: it fails the check for any other reason. Record the reason.
 - **Ask**: the problem comes from this change, but the fix needs a product decision, contradicts the spec, or reaches well beyond the change. Hold it for the report.
 
-Keep the verdicts in a ledger that only you see. When a cold reviewer repeats a dismissed finding, reconsider it once on the new evidence. When a *fixed* problem comes back, the approach is wrong: move it to **Ask** with an alternative design instead of patching again.
+Record every verdict for later rounds and the report. When a cold reviewer repeats a dismissed finding, reconsider it once on the new evidence. When a *fixed* problem comes back, the approach is wrong: move it to **Ask** with an alternative design instead of patching again.
 
 Done when every finding has a verdict. **No Fix verdicts ends the loop.**
 
