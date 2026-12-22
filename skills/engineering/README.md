@@ -118,10 +118,6 @@ When the branch is too big for one reviewable PR, reorganize it into a **gh-stac
 
 Independent reviewers read the change: Correctness (does it do what was asked, without bugs or security holes?), Design (is it simple, consistent and free of tech debt?) and, when the change makes a design choice, Approach (is there a better way to solve the problem?). Each finding is checked before it is reported. To fix the findings as well, use `/review-loop`.
 
-| Review — use diverging nudges to cover a larger solution space |
-|:---:|
-| <img src="../../assets/review-divergence.png" alt="Review — use diverging nudges to cover a larger solution space" width="660"> |
-
 ---
 
 ### At a glance

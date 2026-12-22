@@ -4,7 +4,7 @@ Post only when the user asks. Skip closed, merged and draft PRs.
 
 ## Post one inline review
 
-Send every finding in a single review, each pinned to its line. Write the payload to a file, then run `gh api repos/{owner}/{repo}/pulls/{n}/reviews --method POST --input review.json`:
+Send every finding in a single review, each pinned to its line if that line is in the diff. Write the payload to a file, then run `gh api repos/{owner}/{repo}/pulls/{n}/reviews --method POST --input review.json`:
 
 ```json
 {
@@ -18,7 +18,7 @@ Send every finding in a single review, each pinned to its line. Write the payloa
 ```
 
 - `line` must be inside the diff, or GitHub rejects the whole review (422). Use `side: LEFT` for deleted lines and `start_line` for a range.
-- Use `body` only for a finding that has no single line. If there are no findings, post one sentence there saying what was checked.
+- Use `body` only for a finding that has no single line, or whose line is outside the diff. Give its `file:line` there. If there are no findings, post one sentence there saying what was checked.
 - Put repeats of the same problem in one comment.
 
 **If this tool already reviewed the PR**, read the earlier comments, the replies and the new commits. Post only new findings, and leave alone anything fixed or reasonably declined.
