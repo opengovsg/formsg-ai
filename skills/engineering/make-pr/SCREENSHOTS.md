@@ -6,13 +6,14 @@ Capture UI evidence with the `agent-browser` CLI. Run `agent-browser skills get 
 
 List each page and state that the diff affects, with the steps to reach it. Read the changed components for their branches: empty, loading, error, disabled, flag off, permission denied, long content, mobile width. Include every state whose appearance or behaviour changed, and the nearby states a reviewer would worry about.
 
-Use a short recording or numbered screenshots when the change is an interaction. Use Storybook if a state is hard to reach in the app, and say so in the caption.
+Use a short recording or numbered screenshots when the change is an interaction. Use Storybook if a state is hard to reach in the app, and say so in the caption. You may add a temporary story that sets the flags and data. Delete it after the capture.
 
 ## 2. Prepare
 
 - Find how to start the app from the repo's docs or scripts. Ask the user only for what you cannot do, such as logging in.
 - Use test accounts and test data.
-- `git status --porcelain` must be empty before you switch commits. If it is not, ask the user to commit or stash.
+- If dependencies are quick to install, check out the base in a second worktree (`git worktree add --detach <tmp>/base <merge-base>`) and run both versions at the same time on different ports. Remove the worktree afterwards.
+- Otherwise, switch commits in place as described below. `git status --porcelain` must be empty first. If it is not, ask the user to commit or stash.
 
 ## 3. Capture
 
@@ -20,11 +21,11 @@ Save the images outside the repo, in a temporary directory. Use the same viewpor
 
 1. Record the current branch.
 2. On the branch, capture `after-<page>-<state>.png` for every shot.
-3. Run `git checkout --detach <merge-base>`. Wait for the dev server to reload, or restart it if dependencies or config differ.
+3. Open the base worktree's port, or run `git checkout --detach <merge-base>`. Wait for the dev server to reload, or restart it if dependencies or config differ.
 4. Capture `before-<page>-<state>.png` for every shot that exists on the base.
-5. Run `git checkout <branch>`, even if a capture failed.
+5. If you switched commits, run `git checkout <branch>`, even if a capture failed.
 
-Open every image. Check that it shows the intended state, that the difference is easy to see, and that it has no private data. Crop to the changed area if the full page hides it.
+Open every image. Check that it shows the intended state, that the difference is easy to see, and that it has no private data. If the full page hides the change, scroll to it and crop the image, with the same crop for before and after.
 
 If the base cannot run, use the after images alone and give the reason in the PR body.
 

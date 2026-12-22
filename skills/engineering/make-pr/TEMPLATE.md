@@ -36,7 +36,7 @@ Give each observable change its own visual, most important first. Show the inter
 | Request flow, state changes, module structure | Mermaid diagram of before and of after |
 | Performance | Table: metric, before, after, change |
 
-Breaking changes, new env vars, feature flags, migrations and deploy steps go here too, because the reviewer must know them before merging.
+Breaking changes, known problems, new env vars, feature flags, migrations and deploy steps go here too, because the reviewer must know them before merging.
 
 **Rationale (optional).** Add it under the change it explains, when a reviewer would reasonably ask "why this way?". Use a sentence or two. Use a table when real alternatives were compared, and put long examples in `<details>`.
 
@@ -121,6 +121,26 @@ The column was renamed from `Name` to `Full name` after submission. The retry pa
 ### The SDK still decrypts V4 payloads without `subFields`
 
 <decrypted output, identical on base and head>
+````
+
+### Permission change
+
+Shortened from a test run on [FormSG #10002](https://github.com/opengovsg/FormSG/pull/10002). The table is real output, so Verification does not repeat it.
+
+````md
+### The backend accepts a Children answer only in step 1 of a MyInfo form with `mrf-children` on
+
+Each row submits the same valid child to `validateMultirespondentSubmission`, on the base (`d3d1f55`) and head (`889f02b`).
+
+| Step | Form login | `mrf-children` | Before | After |
+| --- | --- | --- | --- | --- |
+| 1 | MyInfo | On | 400 | **Accepted** |
+| 1 | MyInfo | Off | 400 | 400 |
+| 1 | Singpass without MyInfo | On | 400 | 400 |
+
+### Keep `mrf-children` off until #10006 is merged
+
+Step 2 returns 400 if step 1 has a Children answer. #10006 fixes this.
 ````
 
 ### UI change
