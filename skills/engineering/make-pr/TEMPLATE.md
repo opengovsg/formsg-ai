@@ -53,6 +53,9 @@ Keep the main scenarios visible. Fold secondary cases into `<details>` with a su
 ## Writing rules
 
 - Use the exact terms from the code, UI and issue. Use one term for one thing throughout. If the code says `subFields`, write `subFields`, not "column metadata map".
+- Where no such term exists, use a common word that the team already knows. Do not coin a label. Explain a term the reviewer may not know in a few words at first use.
+- Be specific: name the thing, who or what acts on it, and the case it applies to. Write "Instructions `make-pr` gives Claude for writing a PR body", not "Rules for writing it".
+- Make every heading, table header and caption clear on its own, because reviewers skim and jump between them. Replace "it", "this" and "the change" there with the name of the thing.
 - Write in the style of ASD-STE100 Simplified Technical English: active voice, simple tenses, common words, one idea per sentence, about 20 words at most.
 - Keep a paragraph to three sentences. Use a list or table for anything longer.
 - Name the actor and the effect: "The SDK copies `subFields` into the response", not "Support for enriched responses was added".

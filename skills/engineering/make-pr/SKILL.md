@@ -60,7 +60,8 @@ Run the `humanizer` skill on the prose if it is available. Then read the draft a
 
 - Problem and the first visual are enough to say what changed.
 - Every observable change appears in Before and after, and has evidence.
-- Every heading, label and term matches the code, the UI or the issue.
+- Every term is one that the code, the UI, the issue or the team already uses.
+- Every heading, table header and caption makes sense when read alone. If a reviewer could ask "what does this mean?", name the thing it refers to.
 - Every paragraph that a diff, table, screenshot or diagram could replace has been replaced.
 - Someone who reads only a piece of evidence and its heading can say what it proves. If they would ask "what is this supposed to show?", replace it or cut it.
 - No fact or visual appears twice.
