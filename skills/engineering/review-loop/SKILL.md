@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Review loop
 
-Each **round** is a cold review followed by a fix. Read [`review/SKILL.md`](../review/SKILL.md) first: the quoted section names below refer to it, and its Report section does not apply. Run **2 rounds**, or the number the user gives as `N rounds`. A bare number is a PR. You dispatch and judge; fresh sub-agents review and fix.
+Each **round** is a cold review followed by a fix. Read [`review/SKILL.md`](../review/SKILL.md) first: the quoted sections below are in it. Its Report section does not apply. Run **2 rounds**, or the number the user gives as `N rounds`. A bare number is a PR. You dispatch and judge; fresh sub-agents review and fix.
 
 Spawn new reviewers every round, never a fork or a resumed one. Keep earlier findings, fixes, round numbers and the out-of-scope list out of their prompts.
 
@@ -31,11 +31,11 @@ Follow "Spawn the reviewers in parallel". Skip Approach after round 1.
 Follow "Check each finding", but give each finding one verdict instead of dropping any:
 
 - **Fix**: it passes the check, and neither Out of scope nor Ask applies.
-- **Out of scope**: the problem existed before this change, or is on the out-of-scope list. Leave the code as it is, however easy the fix, and put it in the report.
-- **Dismiss**: it fails the check for any other reason. Record the reason.
-- **Ask**: the problem comes from this change, but the fix needs a product decision, contradicts the spec, or reaches well beyond the change. Hold it for the report.
+- **Out of scope**: the problem existed before this change, or is on the out-of-scope list. Leave the code as it is, however easy the fix.
+- **Dismiss**: it fails the check for any other reason.
+- **Ask**: the problem comes from this change, but the fix needs a product decision, contradicts the spec, or reaches well beyond the change.
 
-Record every verdict for later rounds and the report. When a cold reviewer repeats a dismissed finding, reconsider it once on the new evidence. When a *fixed* problem comes back, the approach is wrong: move it to **Ask** with an alternative design instead of patching again.
+Record every verdict and its reason. When a cold reviewer repeats a dismissed finding, reconsider it once on the new evidence. When a *fixed* problem comes back, the approach is wrong: move it to **Ask** with an alternative design instead of patching again.
 
 Done when every finding has a verdict. **No Fix verdicts ends the loop.**
 
@@ -44,7 +44,7 @@ Done when every finding has a verdict. **No Fix verdicts ends the loop.**
 Give one fresh sub-agent all the Fix findings (problem, location, evidence), the directory, the spec path, the standards docs and the [design bar](../review/design.md). Its brief:
 
 - **Validate each finding before you fix it.** Read the code and try to confirm the problem yourself. Decline it if the problem is not real, or if the best fix would leave the code worse. Judge only on evidence: how hard the fix is, who wrote the code and how confident the finding sounds do not count. Give the evidence for every finding you decline.
-- Fix the root cause with the smallest change that meets the bar. Prefer deleting or reusing code to adding it. Suggested fixes from reviewers are optional.
+- Fix the root cause with the smallest change that meets the bar. Prefer deleting or reusing code to adding it.
 - Change only what the findings need. Report any other bug you notice instead of fixing it.
 - Preserve behaviour, except where the finding is a bug. Cover each bug with a test.
 - Run the checks from Setup, then commit each fix separately, with only your own changes. The message describes the code change and does not mention the review.
