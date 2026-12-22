@@ -24,8 +24,6 @@ Spawn new reviewers every round, never a fork or a resumed one. Keep earlier fin
 
 Follow "Spawn the reviewers in parallel". Skip Approach after round 1.
 
-**If Approach recommends a different approach and it passes "Check each finding", stop before fixing anything.** Show the user the comparison table and your recommendation, and let them choose. If they switch, end the loop: the new approach needs implementing first. If they keep the current one, continue.
-
 ### 2. Judge
 
 Follow "Check each finding", but give each finding one verdict instead of dropping any:
@@ -35,29 +33,28 @@ Follow "Check each finding", but give each finding one verdict instead of droppi
 - **Dismiss**: it fails the check for any other reason.
 - **Ask**: the problem comes from this change, but the fix needs a product decision, contradicts the spec, or reaches well beyond the change.
 
-Record every verdict and its reason. When a cold reviewer repeats a dismissed finding, reconsider it once on the new evidence. When a *fixed* problem comes back, the approach is wrong: move it to **Ask** with an alternative design instead of patching again.
+When a reviewer repeats a dismissed finding, reconsider it once on the new evidence. When a *fixed* problem comes back, the approach is wrong: move it to **Ask** with an alternative design instead of patching again.
 
-Done when every finding has a verdict. **No Fix verdicts ends the loop.**
+Done when every finding has a verdict and a reason. Then take the first case that applies:
+
+- **Approach recommends a design that the Fix findings would not lead to anyway**: stop and report, with the comparison table and your recommendation, so the user can choose. If they keep the current design, continue from here with the same verdicts. If they switch, the loop ends, because the new design needs implementing first.
+- **No Fix verdicts**: end the loop.
+- **Otherwise**: go to Fix.
 
 ### 3. Fix
 
-Give one fresh sub-agent all the Fix findings (problem, location, evidence), the directory, the spec path, the standards docs and the [design bar](../review/design.md). Its brief:
+Give one new sub-agent [fixer.md](fixer.md), the [design bar](../review/design.md), the Fix findings (problem, location, evidence), the directory, the spec, the standards docs, and the checks with their existing failures.
 
-- **Validate each finding before you fix it.** Read the code and try to confirm the problem yourself. Decline it if the problem is not real, or if the best fix would leave the code worse. Judge only on evidence: how hard the fix is, who wrote the code and how confident the finding sounds do not count. Give the evidence for every finding you decline.
-- Fix the root cause with the smallest change that meets the bar. Prefer deleting or reusing code to adding it.
-- Change only what the findings need. Report any other bug you notice instead of fixing it.
-- Preserve behaviour, except where the finding is a bug. Cover each bug with a test.
-- Run the checks from Setup, then commit each fix separately, with only your own changes. The message describes the code change and does not mention the review.
+When it returns:
 
-Check the evidence for each declined finding. If it holds, the verdict becomes **Dismiss**, otherwise **Ask**.
+- **Declined finding**: check the evidence. If it holds, the verdict becomes Dismiss, otherwise Ask.
+- **Diff**: read it yourself. If a fix is incomplete, a check newly fails, or the diff goes beyond the findings, send the fixer back once with the exact problem. If that does not settle it, `git revert` that fix and move its finding to Ask.
 
-Read the resulting diff yourself. If a fix is incomplete, a check newly fails, or the diff goes beyond the findings, send the fixer back once with the exact problem. If that does not settle it, `git revert` that fix and move its finding to **Ask**.
-
-The round is done when every Fix finding is fixed or has a new verdict, and the checks show no new failures.
+Done when every Fix finding is fixed or has a new verdict, and the checks show no new failures.
 
 ## Report
 
-- Rounds run, the branch that holds the commits, and why the loop stopped: a clean review, only Ask findings left, a switch of approach, or the round limit. A review with open Ask findings is not clean. At the round limit, say that the last fixes were checked by tests but not by a cold review.
+- Rounds run, the branch that holds the commits, and why the loop stopped: a clean review, only Ask findings left, a design choice for the user, or the round limit. A review with open Ask findings is not clean. At the round limit, say that the last fixes were checked by tests but not by a cold review.
 - **Fixed**: one line each, with the commit.
 - **Dismissed**: one line each, with the reason.
 - **Out of scope**: one line each, with the location, so the user can raise a ticket.
