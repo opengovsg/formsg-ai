@@ -1,12 +1,13 @@
 ---
 name: review-loop
 description: Review, fix, then review again with fresh reviewers each round, until the branch is the simplest solution that adds no tech debt.
+argument-hint: "[PR number or base ref] [N rounds]"
 disable-model-invocation: true
 ---
 
 # Review loop
 
-Each **round** is a cold review followed by a fix. Read [`review/SKILL.md`](../review/SKILL.md) first: the quoted section names below refer to it, and its Report section does not apply. Run **2 rounds**, or the number the user gives. You dispatch and judge; fresh sub-agents review and fix.
+Each **round** is a cold review followed by a fix. Read [`review/SKILL.md`](../review/SKILL.md) first: the quoted section names below refer to it, and its Report section does not apply. Run **2 rounds**, or the number the user gives as `N rounds`. A bare number is a PR. You dispatch and judge; fresh sub-agents review and fix.
 
 Spawn new reviewers every round, never a fork or a resumed one. Keep earlier findings, fixes and round numbers out of their prompts.
 
