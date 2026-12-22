@@ -31,7 +31,7 @@ If the base cannot run, use the after images alone and give the reason in the PR
 
 ## 4. Publish
 
-Do this only after the user approves the preview. The images live on an orphan branch called `screenshots`, which is never merged. Use a worktree so that the feature branch stays clean.
+Do this in step 6 of [SKILL.md](SKILL.md), after the check for sensitive data. The images live on an orphan branch called `screenshots`, which is never merged. Use a worktree so that the feature branch stays clean.
 
 ```sh
 git fetch origin screenshots   # fails if the branch does not exist yet
