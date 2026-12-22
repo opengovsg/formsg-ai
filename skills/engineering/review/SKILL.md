@@ -21,7 +21,7 @@ Use one new `general-purpose` agent for each brief. Give it the directory, the d
 
 - **Correctness**: [correctness.md](correctness.md) and the spec
 - **Design**: [design.md](design.md) and the standards docs
-- **Approach**: [approach.md](approach.md), the fixed point, the spec and the standards docs. Run it when the change makes a design choice, such as a new module, stored state, data shape, API or flow.
+- **Approach**: [approach.md](approach.md), the fixed point, the spec and the standards docs. With no spec, give it one sentence on the problem that does not mention the solution. Run it when the change makes a design choice, such as a new module, stored state, data shape, API or flow.
 
 Ask Correctness and Design for each finding as: `file:line`, the quoted code, the problem and its concrete cost, the evidence, and a suggested fix. No findings is a valid result.
 
