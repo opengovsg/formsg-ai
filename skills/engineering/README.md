@@ -28,17 +28,9 @@ Writes `docs/agents/` files that tell the other skills:
 | [`/prepare-for-review`](prepare-for-review/SKILL.md) | Assemble a PR body and inline comments from breadcrumbs, ADRs, and the originating spec/tickets — run when implementation is done |
 | [`/review`](review/SKILL.md) | Review a branch or PR with independent reviewers for Correctness (including security), Design and Approach, and check each finding before reporting it |
 | [`/review-loop`](review-loop/SKILL.md) | Review, fix, and review again with fresh reviewers each round, aiming for the simplest solution that adds no tech debt |
-| [`/prepare-for-review`](prepare-for-review/SKILL.md) | Assemble a PR body and inline comments from breadcrumbs, ADRs, and the originating PRD — run when implementation is done |
 | [`/make-pr`](make-pr/SKILL.md) | Write a PR body a human can understand at a glance: problem, before/after visuals, and captured evidence that the change works. Successor to `/prepare-for-review` |
-| [`/to-issues`](to-issues/SKILL.md) | Break a plan or PRD into independently-grabbable vertical-slice issues on the project issue tracker |
-| [`/to-prd`](to-prd/SKILL.md) | Turn conversation context into a PRD and publish it to the issue tracker |
-| [`/grill-with-docs`](grill-with-docs/SKILL.md) | Stress-test a plan against the repo's CONTEXT.md and ADRs; updates documentation inline as decisions crystallise |
-| [`/improve-codebase-architecture`](improve-codebase-architecture/SKILL.md) | Surface deepening opportunities — shallow-to-deep refactors that improve testability and AI-navigability |
-| [`/zoom-out`](zoom-out/SKILL.md) | Get a module map of a code area you're unfamiliar with, using the project's domain glossary |
-| [`/concise`](concise/SKILL.md) | Write a PR body, or reply to its comments, as concise readable bullets — the repo's own PR template, filled in plain sentences |
 | [`/split-prs`](split-prs/SKILL.md) | Reorganize a large PR into a gh-stack of deployable slices — each safe to ship alone, review-by-commit |
 | [`/improve-codebase-architecture`](improve-codebase-architecture/SKILL.md) | Scan for deepening opportunities, present them as an HTML report, then grill through the one you pick |
-| [`/wayfinder`](wayfinder/SKILL.md) | Plan work too big for one session as a shared map of decision tickets — resolve them one at a time until the way is clear |
 
 ## Recommended workflow
 
@@ -141,11 +133,6 @@ Independent reviewers read the change: Correctness (does it do what was asked, w
 # or, if the branch is too large for one PR:
 /split-prs                       # gh-stack of deployable, review-by-commit slices
 
-/concise                         # same body, concise bullets (add "stack" to slice first)
-
 /review                          # reviewers: Correctness, Design, Approach
 /review-loop                     # or: review → fix, 2 rounds, fresh reviewers each time
-
-# when reviewers comment:
-/concise reply <pr>              # one anchored, concise reply per open thread
 ```

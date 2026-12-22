@@ -17,10 +17,8 @@
         "make-pr",
         "review",
         "review-loop",
-        "concise",
         "split-prs",
-        "improve-codebase-architecture",
-        "wayfinder"
+        "improve-codebase-architecture"
       ]
     },
     {

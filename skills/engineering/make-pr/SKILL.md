@@ -81,9 +81,9 @@ If the `humanizer` skill is available, use its list of patterns to edit the pros
 
 Write a comment only where a reviewer would stop and ask "why?". Use one or two sentences, for example: `note: optional for backwards compatibility, since prior snapshots don't have this.` Most PRs need zero to three.
 
-### 6. Preview, then publish
+### 6. Publish
 
-Show the title, the full body, the inline comments, any local screenshot paths, and what will be pushed. Wait for approval. Then:
+Publish without a preview or a request for approval, unless the user asked for one. First check the commits to push, the body, the inline comments and the screenshots for real user data, secrets and internal URLs. Remove any that you find. Then:
 
 1. Push the branch, and the screenshots if there are any.
 2. Run `gh pr create --title <title> --body-file <file>`, or `gh pr edit <n> --body-file <file>` if the PR exists. Match the title style of the repo's recent PRs.
