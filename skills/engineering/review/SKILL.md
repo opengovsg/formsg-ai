@@ -9,7 +9,7 @@ Independent reviewers read the change **cold**: each starts with a new context w
 
 ## 1. Resolve the inputs
 
-- **Code**: the working tree. If the PR is not checked out, create a worktree outside the repo and do everything from there: `git fetch origin pull/<n>/head && git worktree add --detach <dir> FETCH_HEAD`.
+- **Code**: the working tree. If the PR is not checked out, create a worktree outside the repo, do everything from there, and remove it after the report: `git fetch origin pull/<n>/head && git worktree add --detach <dir> FETCH_HEAD`.
 - **Fixed point**: the commit the change started from, `git merge-base <base> HEAD`. `<base>` is the ref the user named, exactly as given. Otherwise take the PR's base branch (`gh pr view <n> --json baseRefName -q .baseRefName`), else the repo's default branch, then run `git fetch origin <branch>` and use `origin/<branch>`, because the local branch may be stale.
 - **Diff**: `git diff <fixed-point>`, plus untracked files that belong to the change. Stop if the diff is empty.
 - **Spec**: the ticket named in the commits or PR, a path the user gave, or a matching file in `docs/`, `specs/` or `.scratch/`. If there is none, continue and say so in the report.
@@ -44,4 +44,4 @@ For Approach, confirm that the recommended option would work in this repo and th
 
 List the findings under `## Correctness` and `## Design`, worst first. Under `## Approach`, give the comparison table and the recommendation. End with one line: the count for each, the worst problem, and how many you dropped.
 
-Post to the PR only if the user asks, following [COMMENTS.md](COMMENTS.md). When you are done, remove any worktree you created.
+Post to the PR only if the user asks, following [COMMENTS.md](COMMENTS.md).

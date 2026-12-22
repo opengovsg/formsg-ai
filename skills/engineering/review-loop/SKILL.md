@@ -53,7 +53,7 @@ The round is done when every Fix finding is resolved or moved to Ask, and the ch
 
 ## Report
 
-- Rounds run, and why the loop stopped: a clean review, only Ask findings left, a switch of approach, or the round limit. A review with open Ask findings is not clean. At the round limit, say that the last fixes were checked by tests but not by a cold review.
+- Rounds run, the branch that holds the commits, and why the loop stopped: a clean review, only Ask findings left, a switch of approach, or the round limit. A review with open Ask findings is not clean. At the round limit, say that the last fixes were checked by tests but not by a cold review.
 - **Fixed**: one line each, with the commit.
 - **Dismissed**: one line each, with the reason.
 - **Out of scope**: one line each, with the location, so the user can raise a ticket.
