@@ -17,7 +17,7 @@ Send every finding in a single review, each pinned to its line if that line is i
 }
 ```
 
-- `line` must be inside the diff, or GitHub rejects the whole review (422). Use `side: LEFT` for deleted lines and `start_line` for a range.
+- `line` is the line number in the PR head, so adjust for unpushed changes and leave out findings about them. It must be inside the diff, or GitHub rejects the whole review (422). Use `side: LEFT` for deleted lines and `start_line` for a range.
 - Use `body` only for a finding that has no single line, or whose line is outside the diff. Give its `file:line` there. If there are no findings, post one sentence there saying what was checked.
 - Put repeats of the same problem in one comment.
 

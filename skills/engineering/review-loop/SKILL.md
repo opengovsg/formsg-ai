@@ -14,7 +14,7 @@ Spawn new reviewers every round, never a fork or a resumed one. Keep earlier fin
 ## Setup
 
 1. Follow "Resolve the inputs" once, and reuse the result every round.
-2. Create a branch if you are on the default branch or a detached HEAD, then commit any uncommitted work that belongs to this change. Commits stay local.
+2. Create a branch if you are on the default branch or a detached HEAD, then commit any uncommitted work that belongs to this change. Commits stay local. From here on the diff is `git diff <fixed-point> HEAD`, which leaves out unrelated edits.
 3. List what is intentionally out of scope: anything the user, spec, ticket or ADRs exclude or defer.
 4. Run the repo's typecheck, lint and tests, and record what already fails.
 
@@ -46,7 +46,7 @@ Give one fresh sub-agent all the Fix findings (problem, location, evidence), the
 - Fix the root cause with the smallest change that meets the bar. Prefer deleting or reusing code to adding it. Suggested fixes from reviewers are optional.
 - Change only what the findings need. Report any other bug you notice instead of fixing it.
 - Preserve behaviour, except where the finding is a bug. Cover each bug with a test.
-- Run the checks from Setup, then commit. The message describes the code change and does not mention the review.
+- Run the checks from Setup, then commit only your own changes. The message describes the code change and does not mention the review.
 
 Read the resulting diff yourself. If a finding is unresolved, a check newly fails, or the diff goes beyond the findings, send the fixer back once with the exact problem. If that does not settle it, undo that fix in a new commit and move its finding to **Ask**.
 
