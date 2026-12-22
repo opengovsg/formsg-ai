@@ -36,11 +36,19 @@ Run the feature and capture what it does, on the base and on the head. Pick the 
 
 Cover the edge cases a reviewer would ask about: old data, missing optional values, flag off, failure paths. Unit tests and CI status already appear in the PR checks, so they are not evidence here.
 
+**Keep only good evidence.** Each piece must pass all three tests:
+
+- **It proves the claim that matters.** Ask what the reviewer doubts most about this change, and prove that first. For a new prompt or generator, show what it produces, not that its setup commands run. Leave out proof of minor setup details.
+- **It reads at a glance.** A reviewer sees the result within a few seconds, without knowing the tool that produced it. Turn raw logs and terminal output into the fact they prove: a before/after table, a trimmed diff, or a screenshot with the changed area in view.
+- **It could have failed.** The evidence would look different if the change were broken. "The command ran without errors" rarely passes.
+
+If a piece fails a test, capture something better. If you cannot, leave it out and state the gap: a clear gap is more useful to the reviewer than weak evidence.
+
 Use test data only. PR bodies and screenshots may be public: no real user data, secrets or internal URLs.
 
 Every result in the body comes from a run you did or one the user gave you. If something cannot be run, tell the user what is missing, and state the gap in the body.
 
-Done when each observable change has captured evidence or a stated gap.
+Done when each observable change has evidence that passes the three tests, or a stated gap.
 
 ### 3. Write the body
 
@@ -54,6 +62,7 @@ Run the `humanizer` skill on the prose if it is available. Then read the draft a
 - Every observable change appears in Before and after, and has evidence.
 - Every heading, label and term matches the code, the UI or the issue.
 - Every paragraph that a diff, table, screenshot or diagram could replace has been replaced.
+- Someone who reads only a piece of evidence and its heading can say what it proves. If they would ask "what is this supposed to show?", replace it or cut it.
 - No fact or visual appears twice.
 
 ### 5. Draft inline comments

@@ -42,13 +42,13 @@ Breaking changes, new env vars, feature flags, migrations and deploy steps go he
 
 ### Verification
 
-Prove that the change works. Give each scenario a heading that states the result as a fact, such as "Retries keep the column names from submission time". Under it, put the evidence and the least setup needed to read it.
+Prove that the change works. Give each scenario a heading that states the result as a fact, such as "Retries keep the column names from submission time". Under it, put the evidence and the least setup needed to read it. Order the scenarios by how much they matter to the decision to merge.
 
 Start with one or two sentences on how the evidence was captured: the base and head commits, the environment, and what was not exercised.
 
 **When Before and after is already the evidence.** If its visuals were captured from real runs (screenshots, benchmark results, actual output), say so there and do not repeat them. Verification then covers only what they do not show: edge cases, compatibility, failure paths. If nothing remains, leave Verification out and put the capture details in Before and after. If its visuals are illustrative or show code, Verification must carry the captured evidence.
 
-Keep the main scenarios visible. Fold long logs and secondary cases into `<details>` with a summary that states the result.
+Keep the main scenarios visible. Fold secondary cases into `<details>` with a summary that states the result. If a reviewer may want the raw log, fold it under the readable version, never in place of it.
 
 ## Writing rules
 
