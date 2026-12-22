@@ -27,7 +27,7 @@ Follow "Spawn the reviewers in parallel" in `/review`. Skip Approach after round
 
 ### 2. Judge
 
-Follow "Check each finding" in `/review`, then give each finding one verdict:
+Follow "Check each finding" in `/review`, but give each finding one verdict instead of dropping any:
 
 - **Fix**: it passes the check, and the fix needs no decision from the user.
 - **Out of scope**: the problem existed before this change, or is on the out-of-scope list. Leave the code as it is, however easy the fix, and put it in the report.
