@@ -15,7 +15,6 @@
         "tdd",
         "prepare-for-review",
         "make-pr",
-        "pr-layer-map",
         "review",
         "concise",
         "split-prs",

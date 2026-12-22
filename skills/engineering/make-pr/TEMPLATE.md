@@ -1,80 +1,165 @@
-# PR Body Template
+# PR body
 
-Written for a reviewer skimming, not the author archiving. Hard cap: **400 words**, fits on one screen.
+## Structure
 
-## Style rules
+Use these sections in this order. Leave out an optional section when it has nothing to teach the reviewer.
 
-- Plain conversational language, short sentences. The project's `CONTEXT.md` (if present) is the glossary for terms.
-- **No paragraph over 3 sentences.** If a paragraph wants to grow, it becomes labelled bullets.
-- Inline code refs (`function`, `flag-name`) are fine; file paths and line numbers are not — that's what inline comments are for.
-- **No "Alternatives considered" section.** A rejected alternative only matters at the line where the choice was made — put it there as an author inline comment (SKILL.md step 5). If it isn't tied to a line, the reviewer doesn't need it.
-- Omit any section whose source is empty — no "N/A", no placeholder.
-
-## Template
-
-```md
+````md
 ## Context
 
-<2–3 sentences: the *what* and the *why* — what this PR delivers and why it's wanted, from the user's/product's point of view, not the code's. Works for bug fixes ("X is broken because Y") and plain feature work ("we're adding X so that Y") alike. End with "Closes <issue-ref>" if one exists.>
+<Optional.>
 
-**Stack** — <n/m. Only if this PR is part of a stack; omit everything in this block for standalone PRs.>
+## Problem
 
-<One sentence: what the previous PRs put in place that this one builds on, and what the next one does with this.>
+## Before and after
 
-```mermaid
-graph LR
-    main --> A["#<pr1><br/><2–4 word label>"]
-    A --> B["#<pr2><br/><label>"]
-    B --> C["#<pr3><br/><label>"]
-    style B fill:#d4f7d4,stroke:#2da44e,stroke-width:3px
+## Verification
+````
+
+### Context (optional)
+
+Include it when a reviewer needs background to follow the problem: an unfamiliar flow, a domain concept, or this PR's place in a stack. Teach it with a small diagram or example, plus a sentence or two. For a stack, link the neighbouring PRs and say what each one does.
+
+### Problem
+
+Say who is affected, what happens to them today, and what it costs. Use a concrete example, and a metric if a real one exists. End with one sentence that says what this PR does about it, and `Closes #<issue>` if there is one.
+
+### Before and after
+
+Give each observable change its own visual, most important first. Show the interface the reader meets (payload, screen, function signature) before the internal logic. Cut each visual down to the part that changed, with enough around it to place it.
+
+| What changed | Visual |
+| --- | --- |
+| Payload, schema, config, signature, short logic | `diff` block |
+| UI | Before and after screenshots, side by side |
+| Rules, permissions, behaviour by case | Table: case, before, after |
+| Request flow, state changes, module structure | Mermaid diagram of before and of after |
+| Performance | Table: metric, before, after, change |
+
+Breaking changes, known problems, new env vars, feature flags, migrations and deploy steps go here too, because the reviewer must know them before merging.
+
+**Rationale (optional).** Add it under the change it explains, when a reviewer would reasonably ask "why this way?". Use a sentence or two. Use a table when real alternatives were compared, and put long examples in `<details>`.
+
+### Verification
+
+Prove that the change works. Give each scenario a heading that states the result as a fact, such as "Retries keep the column names from submission time". Under it, put the evidence and the least setup needed to read it. Order the scenarios by how much they matter to the decision to merge.
+
+Start with one or two sentences on how the evidence was captured: the base and head commits, the environment, and what was not exercised.
+
+**When Before and after is already the evidence.** If its visuals were captured from real runs (screenshots, benchmark results, actual output), say so there and do not repeat them. Verification then covers only what they do not show: edge cases, compatibility, failure paths. If nothing remains, leave Verification out and put the capture details in Before and after. If its visuals are illustrative or show code, Verification must carry the captured evidence.
+
+Keep the main scenarios visible. Fold secondary cases into `<details>` with a summary that states the result. If a reviewer may want the raw log, fold it under the readable version, never in place of it.
+
+## Writing rules
+
+- Use the exact terms from the code, UI and issue. Use one term for one thing throughout. If the code says `subFields`, write `subFields`, not "column metadata map".
+- Where no such term exists, use a common word that the team already knows. Do not coin a label. Explain a term the reviewer may not know in a few words at first use.
+- Be specific: name the thing, who or what acts on it, and the case it applies to. Write "Instructions `make-pr` gives Claude for writing a PR body", not "Rules for writing it".
+- Make every heading, table header and caption clear on its own, because reviewers skim and jump between them. Replace "it", "this" and "the change" there with the name of the thing.
+- Write in the style of ASD-STE100 Simplified Technical English: active voice, simple tenses, common words, one idea per sentence, about 20 words at most.
+- Keep a paragraph to three sentences. Use a list or table for anything longer.
+- Name the actor and the effect: "The SDK copies `subFields` into the response", not "Support for enriched responses was added".
+- State facts and numbers. Cut words that only praise or reassure, such as "robust", "seamless" and "comprehensive".
+- Mention files only when the reviewer needs one to follow the change. GitHub already lists them.
+
+## Visual rules
+
+- Label every visual with what it shows, such as `data.formFields.tableId` or "Submission page, payment failed".
+- Use the same input for before and after, so that the only difference is the change.
+- Mark illustrative values as illustrative. Mark shortened output with `...`.
+- Keep a Mermaid diagram to about 10 nodes. Quote labels, and escape `&` as `&amp;`.
+
+## Examples
+
+### Payload change
+
+Shortened from [FormSG #10344](https://github.com/opengovsg/FormSG/pull/10344).
+
+````md
+## Problem
+
+V4 webhooks contain table answers and column IDs, but no column names. A consumer can read `"Alice"`, but cannot tell from the payload that it belongs to the `"Name"` column.
+
+Consumers must keep their own mapping or fetch the current form definition. If a column was renamed after submission, the current definition has the wrong name.
+
+This PR adds table column names to V4 webhook metadata, using the form definition saved with the submission.
+
+## Before and after
+
+Each table in `data.formFields` now has `subFields`, keyed by column ID. The IDs are illustrative.
+
+```diff
+ {
+-  "question": "Household members"
++  "question": "Household members",
++  "subFields": {
++    "nameColumnId": { "question": "Name" },
++    "ageColumnId": { "question": "Age" }
++  }
+ }
 ```
 
-## Implementation
+A consumer uses the same column ID to read the name and the answer:
 
-<One sentence: the shape of the change — the *how* — including any flag/gate it hides behind.>
-
-<Layer map: fenced mermaid block generated by the `pr-layer-map` skill — paste its script output verbatim, never hand-write it. Shows which layers of the stack the diff touches.>
-
-- **<Layer or concern>** — <one sentence: what changed there. Match bullet grouping to the layers lit up in the diagram.>
-- **<Layer or concern>** — <one sentence.>
-- ...
-
-**Breaking Changes**
-
-<One line. "No — <why existing behaviour is untouched>." or "Yes — <what breaks> + <migration step>".>
-
-## Before & After Screenshots
-
-<Frontend PRs only — see SCREENSHOTS.md. Omit otherwise.>
-
-## Tests
-
-<Manual checks only — anything a reviewer/QA must run by hand. Skip anything CI covers. Checkboxes unchecked: this is a reviewer TODO, not a record of author runs.>
-
-**TC1: <scenario headline>**
-
-- [ ] <step with expected outcome>
-
-**TC2: <scenario headline>**
-
-- [ ] <step>
-- [ ] <step>
-
-## Deploy Notes
-
-<Only if the PR adds env vars, scripts, migrations, or dependencies — one bullet each. Omit otherwise.>
+```js
+table.subFields?.nameColumnId?.question // "Name"
+table.answer.rowId.value.nameColumnId   // "Alice"
 ```
 
-## Sourcing
+**Why an object for each column?** We can add properties later without breaking consumers that read `question`.
 
-- **Context**: linked issue/PRD if one exists, else the conversation that produced the branch.
-- **Stack**: detect from the PR title ("n/m"), a base branch that isn't `main`, or the user saying so; confirm sibling PRs via `gh pr list --search`. If detection is ambiguous, ask rather than guess.
-  - Mermaid diagram: one node per stack PR (`#number<br/>2–4 word label`), current PR styled `fill:#d4f7d4,stroke:#2da44e,stroke-width:3px`. Unopened future PRs collapse into a single `["..."]` node. Escape `&` as `&amp;` (and `<`/`>` other than the `<br/>` as `&lt;`/`&gt;`) in node labels — a raw ampersand breaks GitHub's Mermaid rendering. Mermaid nodes are not clickable on GitHub; the prose sentence above the diagram carries the auto-linked #refs to the neighbouring PRs instead.
-  - The stack diagram doesn't count toward the 400-word budget.
-- **Layer map**: invoke the `pr-layer-map` skill (`classify_changes.py --branch --base <fixed-point> --mermaid` before the PR exists, `--pr <n>` after). Paste the emitted block verbatim. If the skill isn't installed, omit the diagram — don't hand-write a substitute. Like the stack diagram, it doesn't count toward the word budget.
-- **Implementation bullets**: group the diff by layer (backend / frontend / shared / infra) or by concern when a layer has two unrelated changes. One bullet per group.
-- **Tests**: the PRD's Tests block if already TC-shaped; else one TC per distinct user-visible scenario, flag-off default first.
+## Verification
 
-## Length budget
+The outputs come from local runs of the same sample on the base (`091d8a17c`) and head (`20479aefe`). The runs did not send HTTP requests or use S3.
 
-If over 400 words, cut in this order: Implementation bullets merged, TC steps collapsed, Context trimmed. The diff already shows the *what*.
+### Retries keep the column names from submission time
+
+The column was renamed from `Name` to `Full name` after submission. The retry payload still contains `Name`.
+
+<diff of `data.formFields.tableId`, base against head>
+
+### The SDK still decrypts V4 payloads without `subFields`
+
+<decrypted output, identical on base and head>
+````
+
+### Permission change
+
+Shortened from a test run on [FormSG #10002](https://github.com/opengovsg/FormSG/pull/10002). The table is real output, so Verification does not repeat it.
+
+````md
+### The backend accepts a Children answer only in step 1 of a MyInfo form with `mrf-children` on
+
+Each row submits the same valid child to `validateMultirespondentSubmission`, on the base (`d3d1f55`) and head (`889f02b`).
+
+| Step | Form login | `mrf-children` | Before | After |
+| --- | --- | --- | --- | --- |
+| 1 | MyInfo | On | 400 | **Accepted** |
+| 1 | MyInfo | Off | 400 | 400 |
+| 1 | Singpass without MyInfo | On | 400 | 400 |
+
+### Keep `mrf-children` off until #10006 is merged
+
+Step 2 returns 400 if step 1 has a Children answer. #10006 fixes this.
+````
+
+### UI change
+
+Here the screenshots are the evidence, so Verification covers only the remaining states.
+
+````md
+## Before and after
+
+Captured locally on the base (`<sha>`) and head (`<sha>`) with the same test form.
+
+| | Before | After |
+| --- | --- | --- |
+| Upload fails | <img src="<url>" width="400" alt="Success message after a failed upload"> | <img src="<url>" width="400" alt="Error message below the file field"> |
+
+## Verification
+
+| State | Result |
+| --- | --- |
+| Retry succeeds | <img src="<url>" width="400" alt="Uploaded file with no error message"> |
+| Mobile, long file name | <img src="<url>" width="250" alt="Long file name wraps inside the field"> |
+````
