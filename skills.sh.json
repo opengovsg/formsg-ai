@@ -16,7 +16,6 @@
         "prepare-for-review",
         "make-pr",
         "review",
-        "review-loop",
         "concise",
         "split-prs",
         "improve-codebase-architecture",
