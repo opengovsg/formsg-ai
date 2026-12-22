@@ -16,7 +16,7 @@ Spawn new reviewers every round, never a fork or a resumed one. Keep earlier fin
 1. Follow "Resolve the inputs" once, and reuse the result every round.
 2. Create a branch if you are on the default branch or a detached HEAD, then commit any uncommitted work that belongs to this change. Commits stay local. From here on the diff is `git diff <fixed-point> HEAD`, which leaves out unrelated edits.
 3. List what is intentionally out of scope: anything the user, spec, ticket or ADRs exclude or defer.
-4. Run the repo's typecheck, lint and tests, and record what already fails.
+4. Install dependencies if they are missing. Run the repo's typecheck, lint and tests, and record what already fails.
 
 ## Each round
 
