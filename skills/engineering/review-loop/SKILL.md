@@ -31,7 +31,7 @@ Follow "Check each finding", but give each finding one verdict instead of droppi
 - **Fix**: it passes the check, and neither Out of scope nor Ask applies.
 - **Out of scope**: the problem existed before this change, or is on the out-of-scope list. Leave the code as it is, however easy the fix.
 - **Dismiss**: it fails the check for any other reason.
-- **Ask**: the problem comes from this change, but the fix needs a product decision, contradicts the spec, or reaches well beyond the change.
+- **Ask**: the problem comes from this change, but the fix needs a product decision, contradicts the spec, or reaches well beyond the change. Hold it for the report.
 
 When a reviewer repeats a dismissed finding, reconsider it once on the new evidence. When a *fixed* problem comes back, the approach is wrong: move it to **Ask** with an alternative design instead of patching again.
 
