@@ -1,0 +1,5 @@
+interface:
+  display_name: "Review Loop"
+  short_description: "Review and fix in rounds with fresh reviewers"
+policy:
+  allow_implicit_invocation: false

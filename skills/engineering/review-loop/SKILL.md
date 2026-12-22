@@ -1,0 +1,59 @@
+---
+name: review-loop
+description: Review, fix, then review again with fresh reviewers each round, until the branch is the simplest solution that adds no tech debt.
+disable-model-invocation: true
+---
+
+# Review loop
+
+Each **round** is a cold review followed by a fix. Run **2 rounds**, or the number the user gives. You dispatch and judge; fresh sub-agents review and fix.
+
+**Cold** means the agent starts with a new context window and learns about the change only from the code, the spec and the repo's docs. Spawn new agents every round, never a fork or a resumed one. Keep earlier findings, fixes, round numbers and your own opinion of the code out of their prompts.
+
+## Setup
+
+1. Resolve the fixed point, spec and standards sources once, using step 1 of [`/review`](../review/SKILL.md). Reuse them every round.
+2. Commit any uncommitted work that belongs to this change, on a new branch if you are on the default branch. Commits stay local.
+3. List what is intentionally out of scope: anything the user, spec, ticket or ADRs exclude or defer. Keep the list to yourself and use it when judging.
+4. Run the repo's typecheck, lint and tests, and record what already fails.
+
+## Each round
+
+### 1. Review
+
+Run step 2 of `/review`. Run Approach in round 1 only; later rounds are Correctness and Design.
+
+**If Approach recommends a different approach and it passes the check in step 3 of `/review`, stop before fixing anything.** Show the user the comparison table and your recommendation, and let them choose. If they switch, end the loop: the new approach needs implementing first. If they keep the current one, continue.
+
+### 2. Judge
+
+Check each finding as in step 3 of `/review`, then give it one verdict:
+
+- **Fix**: a concrete problem, and fixing it leaves the code simpler or more correct.
+- **Out of scope**: the problem existed before this change, or is on the out-of-scope list. Leave the code as it is, however easy the fix, and put it in the report.
+- **Dismiss**: it fails the check for any other reason, or the fix adds more complexity than it removes. Record the reason.
+- **Ask**: the problem comes from this change, but the fix needs a product decision, contradicts the spec, or reaches well beyond the change. Hold it for the report.
+
+Keep the verdicts in a ledger that only you see. When a cold reviewer repeats a dismissed finding, reconsider it once on the new evidence. When a *fixed* problem comes back, the approach is wrong: move it to **Ask** with an alternative design instead of patching again.
+
+Done when every finding has a verdict. **No Fix verdicts ends the loop.**
+
+### 3. Fix
+
+Give one fresh sub-agent all the Fix findings (problem, location, evidence), the spec path and the [design bar](../review/design.md). Its brief:
+
+- Fix the root cause with the smallest change that meets the bar. Prefer deleting or reusing code to adding it. Suggested fixes from reviewers are optional.
+- Change only what the findings need. Report any other bug you notice instead of fixing it.
+- Preserve behaviour, except where the finding is a bug. Cover each bug with a test.
+- Run the checks from Setup, then commit. The message describes the code change and does not mention the review.
+
+Read the resulting diff yourself. The round is done when every Fix finding is resolved and the checks show no new failures.
+
+## Report
+
+- Rounds run, and why the loop stopped: clean review or round limit. At the round limit, say that the last fixes were checked by tests but not by a cold review.
+- **Fixed**: one line each, with the commit.
+- **Dismissed**: one line each, with the reason.
+- **Out of scope**: one line each, with the location, so the user can raise a ticket.
+- **Ask**: each open decision, with your recommendation.
+- Check results, including failures that existed before.

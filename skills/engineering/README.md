@@ -26,7 +26,8 @@ Writes `docs/agents/` files that tell the other skills:
 | [`/to-tickets`](to-tickets/SKILL.md) | Break a plan or spec into tracer-bullet tickets with blocking edges on the ticket tracker |
 | [`/tdd`](tdd/SKILL.md) | Red-green-refactor loop; frontend slices get a visual gate against a Figma design source via Storybook |
 | [`/prepare-for-review`](prepare-for-review/SKILL.md) | Assemble a PR body and inline comments from breadcrumbs, ADRs, and the originating spec/tickets — run when implementation is done |
-| [`/review`](review/SKILL.md) | Multi-axis PR review across Standards, Spec, Architecture, and Divergent — each axis runs as a parallel sub-agent |
+| [`/review`](review/SKILL.md) | Review a branch or PR with independent reviewers for Correctness (including security), Design and Approach, and check each finding before reporting it |
+| [`/review-loop`](review-loop/SKILL.md) | Review, fix, and review again with fresh reviewers each round, until the branch is the simplest solution that adds no tech debt |
 | [`/prepare-for-review`](prepare-for-review/SKILL.md) | Assemble a PR body and inline comments from breadcrumbs, ADRs, and the originating PRD — run when implementation is done |
 | [`/make-pr`](make-pr/SKILL.md) | Write a PR body a human can understand at a glance: problem, before/after visuals, and captured evidence that the change works. Successor to `/prepare-for-review` |
 | [`/to-issues`](to-issues/SKILL.md) | Break a plan or PRD into independently-grabbable vertical-slice issues on the project issue tracker |
@@ -115,7 +116,7 @@ When the branch is too big for one reviewable PR, reorganize it into a **gh-stac
 /review
 ```
 
-Runs four independent parallel sub-agents across the diff — Standards, Spec, Architecture, and Divergent design — then filters false positives and surfaces findings side-by-side. Use this before merging to catch issues across all four axes without one axis polluting another's context.
+Independent reviewers read the change: Correctness (does it do what was asked, without bugs or security holes?), Design (is it simple, consistent and free of tech debt?) and, when the change makes a design choice, Approach (is there a better way to solve the problem?). Each finding is checked before it is reported. To fix the findings as well, use `/review-loop`.
 
 | Review — use diverging nudges to cover a larger solution space |
 |:---:|
@@ -142,7 +143,8 @@ Runs four independent parallel sub-agents across the diff — Standards, Spec, A
 
 /concise                         # same body, concise bullets (add "stack" to slice first)
 
-/review                          # 4-axis review: Standards, Spec, Architecture, Divergent
+/review                          # reviewers: Correctness, Design, Approach
+/review-loop                     # or: review → fix, 2 rounds, fresh reviewers each time
 
 # when reviewers comment:
 /concise reply <pr>              # one anchored, concise reply per open thread

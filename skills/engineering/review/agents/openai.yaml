@@ -1,3 +1,3 @@
 interface:
   display_name: "Review"
-  short_description: "Review changes along four independent axes"
+  short_description: "Review changes for correctness, design and approach"

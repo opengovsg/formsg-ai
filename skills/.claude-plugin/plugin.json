@@ -10,6 +10,7 @@
     "./skills/engineering/tdd",
     "./skills/engineering/prepare-for-review",
     "./skills/engineering/review",
+    "./skills/engineering/review-loop",
     "./skills/engineering/concise",
     "./skills/engineering/split-prs",
     "./skills/engineering/improve-codebase-architecture",
