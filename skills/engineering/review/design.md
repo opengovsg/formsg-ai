@@ -10,4 +10,4 @@ Read the standards docs, the callers and the neighbouring modules before judging
 - **Single source of truth**: each fact is stored once, each question is decided in one place, and everything else is derived. Suspect mirrored state, synced copies, flags that can contradict each other, and old and new paths kept alive together.
 - **Deterministic**: the result does not depend on timing or order. Suspect sleeps, polling, races, and tests that rely on real time, the network or shared state.
 
-Take the overall approach as given; another reviewer judges it. Respect decisions recorded in ADRs.
+Take the overall approach as given. Respect decisions recorded in ADRs.
