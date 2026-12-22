@@ -43,14 +43,17 @@ Done when every finding has a verdict. **No Fix verdicts ends the loop.**
 
 Give one fresh sub-agent all the Fix findings (problem, location, evidence), the directory, the spec path, the standards docs and the [design bar](../review/design.md). Its brief:
 
+- **Validate each finding before you fix it.** Read the code and try to confirm the problem yourself. Decline it if the problem is not real, or if the best fix would leave the code worse. Judge only on evidence: how hard the fix is, who wrote the code and how confident the finding sounds do not count. Give the evidence for every finding you decline.
 - Fix the root cause with the smallest change that meets the bar. Prefer deleting or reusing code to adding it. Suggested fixes from reviewers are optional.
 - Change only what the findings need. Report any other bug you notice instead of fixing it.
 - Preserve behaviour, except where the finding is a bug. Cover each bug with a test.
 - Run the checks from Setup, then commit each fix separately, with only your own changes. The message describes the code change and does not mention the review.
 
-Read the resulting diff yourself. If a finding is unresolved, a check newly fails, or the diff goes beyond the findings, send the fixer back once with the exact problem. If that does not settle it, `git revert` that fix and move its finding to **Ask**.
+Check the evidence for each declined finding. If it holds, the verdict becomes **Dismiss**, otherwise **Ask**.
 
-The round is done when every Fix finding is resolved or moved to Ask, and the checks show no new failures.
+Read the resulting diff yourself. If a fix is incomplete, a check newly fails, or the diff goes beyond the findings, send the fixer back once with the exact problem. If that does not settle it, `git revert` that fix and move its finding to **Ask**.
+
+The round is done when every Fix finding is fixed or has a new verdict, and the checks show no new failures.
 
 ## Report
 
