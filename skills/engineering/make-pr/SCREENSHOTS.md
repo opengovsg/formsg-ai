@@ -1,99 +1,57 @@
-# Frontend Screenshots
+# Screenshots
 
-Run only if the diff looks frontend. Uses the `agent-browser` CLI (assumed installed; if `agent-browser --version` fails, skip this section and note in the PR body).
+Capture UI evidence with the `agent-browser` CLI. Run `agent-browser skills get core` for its click, wait and selector syntax. If it is not installed, use another browser tool, or ask the user for the screenshots.
 
-## Detection
+## 1. List the shots
 
-Heuristic: any file in the diff with extension `.tsx`, `.ts`, `.jsx`, `.js`, `.vue`, `.svelte`, `.css`, `.scss`, `.html` *inside a directory that looks frontend* (`app/`, `src/components/`, `src/pages/`, `web/`, `frontend/`, `client/`, etc.). A backend TypeScript service does not count. If ambiguous, ask: "I see changes to `<files>`. Should I capture screenshots?".
+List each page and state that the diff affects, with the steps to reach it. Read the changed components for their branches: empty, loading, error, disabled, flag off, permission denied, long content, mobile width. Include every state whose appearance or behaviour changed, and the nearby states a reviewer would worry about.
 
-## Pre-flight
+Use a short recording or numbered screenshots when the change is an interaction. Use Storybook if a state is hard to reach in the app, and say so in the caption.
 
-Ask: "Start your dev server, log in in the agent-browser window if the app requires it, then paste the base URL." Wait for the URL. Then verify `git status --porcelain` is empty. If dirty, stop and ask the user to commit or stash — do not auto-stash.
+## 2. Prepare
 
-## URL list
+- Find how to start the app from the repo's docs or scripts. Ask the user only for what you cannot do, such as logging in.
+- Use test accounts and test data.
+- `git status --porcelain` must be empty before you switch commits. If it is not, ask the user to commit or stash.
 
-1. If the PRD has a "User journey" or explicit pages list, seed from it.
-2. Else, infer URLs from changed file paths via framework convention (Next.js `app/`/`pages/`, SvelteKit `src/routes/`, Remix `app/routes/`). If the framework is unrecognised and the PRD is silent, ask the user.
-3. Present the proposed URL list and wait for explicit confirmation before capturing.
+## 3. Capture
 
-Slug = kebab-case of the route. `/settings/team` → `settings-team`; `/` → `root`.
+Save the images outside the repo, in a temporary directory. Use the same viewport, data and steps for before and after, so that the only difference is the change.
 
-## Capture
+1. Record the current branch.
+2. On the branch, capture `after-<page>-<state>.png` for every shot.
+3. Run `git checkout --detach <merge-base>`. Wait for the dev server to reload, or restart it if dependencies or config differ.
+4. Capture `before-<page>-<state>.png` for every shot that exists on the base.
+5. Run `git checkout <branch>`, even if a capture failed.
 
-One-liner template (delegate everything else — selectors, clicks, waits — to `agent-browser skills get core`):
+Open every image. Check that it shows the intended state, that the difference is easy to see, and that it has no private data. Crop to the changed area if the full page hides it.
 
-```sh
-agent-browser open "$BASE_URL/billing"
-agent-browser screenshot ".github/screenshots/<feature>/after-billing.png"
-```
+If the base cannot run, use the after images alone and give the reason in the PR body.
 
-**Order: after first, then before.**
+## 4. Publish
 
-1. Record current `HEAD` ref.
-2. For each URL: `agent-browser open` → `screenshot after-<slug>.png`.
-3. `git checkout <fixed-point>` and wait briefly for the dev server to hot-reload.
-4. For each URL: `agent-browser open` → `screenshot before-<slug>.png`.
-5. `git checkout <original-HEAD>` to restore. If any step after step 3 fails, tell the user explicitly: "You are on `<fixed-point>`; run `git checkout <branch>` to return."
-6. `agent-browser close`.
-
-**Degradation paths.** If the dev server doesn't hot-reload across the checkout (production build, lockfile drift, schema/migration mismatch), skip before for that page, fall back to after-only, and note "before unavailable — `<reason>`" in the PR body.
-
-**Journey steps** (only if PRD has a "User journey" section): perform each step with `agent-browser` commands, capture as `journey-<n>-<slug>.png`. See `agent-browser skills get core` for click/wait/selector syntax.
-
-## Persisted manifest
-
-Write the capture commands to `.scratch/<feature>/screenshots.sh` so follow-up PRs can re-run without re-deriving:
+Do this only after the user approves the preview. The images live on an orphan branch called `screenshots`, which is never merged. Use a worktree so that the feature branch stays clean.
 
 ```sh
-#!/usr/bin/env bash
-set -e
-: "${BASE_URL:?set BASE_URL}"
-agent-browser open "$BASE_URL/billing"
-agent-browser screenshot ".github/screenshots/<feature>/after-billing.png"
-# ...
-agent-browser close
+git fetch origin screenshots   # fails if the branch does not exist yet
+git worktree add -B screenshots <tmp>/screenshots origin/screenshots
+# First time only, instead of the two lines above (git 2.42+):
+# git worktree add --orphan -b screenshots <tmp>/screenshots
+
+mkdir -p <tmp>/screenshots/.github/screenshots/<feature>
+cp <captures>/*.png <tmp>/screenshots/.github/screenshots/<feature>/
+git -C <tmp>/screenshots add .github/screenshots/<feature>
+git -C <tmp>/screenshots commit -m "chore(screenshots): capture <feature>"
+git -C <tmp>/screenshots push -u origin screenshots
+git worktree remove <tmp>/screenshots
 ```
 
-If the file already exists, merge new URL lines in rather than overwriting.
+If a local `screenshots` branch has unpushed commits, push them first: `-B` resets it to the remote.
 
-## Pushing images
-
-Images go to a long-lived orphan branch named `screenshots`, never merged. Use a worktree so the feature branch's working tree never sees the PNGs.
-
-First time only: `git switch --orphan screenshots && git commit --allow-empty -m "init screenshots" && git push -u origin screenshots && git switch -`.
-
-```sh
-git worktree add /tmp/<repo>-screenshots screenshots
-# copy PNGs into /tmp/<repo>-screenshots/.github/screenshots/<feature>/
-git -C /tmp/<repo>-screenshots add .github/screenshots/<feature>
-git -C /tmp/<repo>-screenshots commit -m "chore(screenshots): capture <feature> before/after"
-git -C /tmp/<repo>-screenshots push
-git worktree remove /tmp/<repo>-screenshots
-```
-
-## Embedding
-
-Raw GitHub URLs, branch `screenshots` (not a SHA — embeds update on re-capture):
-
-```
-https://raw.githubusercontent.com/<owner>/<repo>/screenshots/.github/screenshots/<feature>/<file>.png
-```
-
-## PR body sub-section format
-
-Slot between **Alternatives considered** and **Breaking Changes**:
+## 5. Embed
 
 ```md
-**Screenshots**
-
-| Page | Before | After |
-| --- | --- | --- |
-| `/path` | ![before](<raw-url>) | ![after](<raw-url>) |
-
-**User journey: `<journey name>`**  <!-- only if PRD has one -->
-
-1. ![step 1 — <caption>](<raw-url>)
-2. ![step 2 — <caption>](<raw-url>)
+<img src="https://github.com/<owner>/<repo>/blob/screenshots/.github/screenshots/<feature>/<file>.png?raw=true" width="400" alt="<what the image shows>">
 ```
 
-No frontend changes → sub-section omitted entirely.
+Put before and after side by side in a table, with one row per state. Label each row with the state.

@@ -1,31 +1,71 @@
 ---
 name: make-pr
-description: Assemble a human-readable, review-ready PR body and inline comments from the diff, commit messages, and the implementation conversation. Use when the user has finished implementation on a branch and wants to ship for review.
+description: Write a PR body a human can understand at a glance and merge with confidence, using before/after visuals and captured evidence, then open or update the PR. Use when the user wants to open a PR, ship a finished branch, or write or rewrite a PR description.
 ---
 
 # Make PR
 
-Author-side companion to `review`. Moves rationale from where it lives (the diff, the commits, the conversation that produced them) into where reviewers look (PR body, inline comments). Does not invent rationale — if the *why* of a change is unrecoverable, ask the user.
+The reader is a human reviewer deciding whether to merge. The body answers two questions: **what changed**, and **what proves it works**. Show both. Use prose only to introduce a visual or to state what a visual cannot.
 
 ## Workflow
 
-1. **Pin the fixed point** — use user-supplied ref, else `main`. Capture `git diff <fixed-point>...HEAD` and `git log <fixed-point>..HEAD --oneline`.
+### 1. Read the change
 
-2. **Collect rationale** — primary sources, in order:
-   - The diff itself and the commit messages.
-   - The current conversation, if this session did the implementation.
-   - Optional extras when present: `.scratch/<feature>/decisions.md` breadcrumbs, ADRs in `docs/adr/` touching diff paths, a linked issue/PRD. Never require these; never emit placeholders for their absence.
+- Base: the ref the user gave, else the existing PR's base, else the repo's default branch.
+- Read `git diff <base>...HEAD`, `git log <base>..HEAD`, the linked issue, and this conversation. If the branch has a PR, read its current body and keep evidence that still holds.
+- List every **observable change**: a difference that a user, an API consumer, an operator or a calling module can see. For a refactor, the observable change is the code structure, and the claim to prove is that behaviour stays the same.
+- Collect the terms that the code, UI and issue use for these things. The body uses those exact terms.
 
-3. **Assemble PR body** — follow [TEMPLATE.md](TEMPLATE.md). Omit any section whose source is empty.
+If the diff, commits, issue and conversation do not explain why the change exists, ask the user.
 
-4. **Screenshots (frontend only)** — if the diff touches frontend files, follow [SCREENSHOTS.md](SCREENSHOTS.md).
+Done when every non-test file in the diff belongs to a listed change.
 
-5. **Build inline comments** — one comment per decision point a reviewer would otherwise question: a rejected alternative, a non-obvious constraint, a "this looks wrong but isn't" spot. Source from `kind: inline` breadcrumbs when they exist, else from the conversation and diff. Each is `{ file, line, body }`, ≤3 sentences, and answers "why this way" — never "what this does". Max ~5 per PR; if nothing qualifies, post none.
+### 2. Capture the evidence
 
-6. **Preview** — show assembled body, inline comment list, and push plan. Wait for explicit approval.
+Run the feature and capture what it does, on the base and on the head. Pick the evidence for each change:
 
-7. **Open PR** — after approval:
-   - `git push -u origin <branch>` if no upstream, else `git push`
-   - `gh pr create --title "<title>" --body-file <tmp>`
-   - Post each inline comment via `gh api repos/{owner}/{repo}/pulls/{n}/comments`
-   - Print PR URL
+| Change | Evidence |
+| --- | --- |
+| UI | Screenshots of each state the change affects, including the edge cases (empty, error, loading, long content, mobile). Follow [SCREENSHOTS.md](SCREENSHOTS.md). |
+| API, webhook, SDK, stored data | The real output for the same input on base and head, shown as a diff |
+| Bug fix | The reproduction steps, with the result on base and on head |
+| Performance | A table of base and head timings, with the command, sample size and environment |
+| Logic or permissions | A table of inputs with the actual result on base and on head |
+| Refactor | The same inputs on base and head, with identical output |
+| Config, infra, migration | Output of the plan, dry run or migration, and the resulting state |
+
+Cover the edge cases a reviewer would ask about: old data, missing optional values, flag off, failure paths. Unit tests and CI status already appear in the PR checks, so they are not evidence here.
+
+Use test data only. PR bodies and screenshots may be public: no real user data, secrets or internal URLs.
+
+Every result in the body comes from a run you did or one the user gave you. If something cannot be run, tell the user what is missing, and state the gap in the body.
+
+Done when each observable change has captured evidence or a stated gap.
+
+### 3. Write the body
+
+Follow [TEMPLATE.md](TEMPLATE.md) for the structure, the visuals and the writing rules. Use its structure even when the repo has its own PR template, but carry over any item that the repo's template marks as required.
+
+### 4. Edit as the reviewer
+
+Run the `humanizer` skill on the prose if it is available. Then read the draft as someone who has not seen the code, and fix it until each statement is true:
+
+- Problem and the first visual are enough to say what changed.
+- Every observable change appears in Before and after, and has evidence.
+- Every heading, label and term matches the code, the UI or the issue.
+- Every paragraph that a diff, table, screenshot or diagram could replace has been replaced.
+- No fact or visual appears twice.
+
+### 5. Draft inline comments
+
+Write a comment only where a reviewer would stop and ask "why?". Use one or two sentences, for example: `note: optional for backwards compatibility, since prior snapshots don't have this.` Most PRs need zero to three.
+
+### 6. Preview, then publish
+
+Show the title, the full body, the inline comments, any local screenshot paths, and what will be pushed. Wait for approval. Then:
+
+1. Push the branch, and the screenshots if there are any.
+2. Run `gh pr create --title <title> --body-file <file>`, or `gh pr edit <n> --body-file <file>` if the PR exists. Match the title style of the repo's recent PRs.
+3. Post each inline comment with `gh api repos/{owner}/{repo}/pulls/{n}/comments`.
+4. Open the PR page and check that the images and Mermaid diagrams render. If you cannot open it, ask the user to check.
+5. Print the PR URL.

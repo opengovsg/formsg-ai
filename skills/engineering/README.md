@@ -27,9 +27,9 @@ Writes `docs/agents/` files that tell the other skills:
 | [`/tdd`](tdd/SKILL.md) | Red-green-refactor loop; frontend slices get a visual gate against a Figma design source via Storybook |
 | [`/prepare-for-review`](prepare-for-review/SKILL.md) | Assemble a PR body and inline comments from breadcrumbs, ADRs, and the originating spec/tickets — run when implementation is done |
 | [`/review`](review/SKILL.md) | Multi-axis PR review across Standards, Spec, Architecture, and Divergent — each axis runs as a parallel sub-agent |
+| [`/review-loop`](review-loop/SKILL.md) | Review, fix, and review again with fresh reviewers each round, until the branch is the simplest solution that adds no tech debt |
 | [`/prepare-for-review`](prepare-for-review/SKILL.md) | Assemble a PR body and inline comments from breadcrumbs, ADRs, and the originating PRD — run when implementation is done |
-| [`/make-pr`](make-pr/SKILL.md) | Assemble a review-ready PR body (stack + layer-map diagrams, TC-grouped tests) and author inline comments from the diff, commits, and conversation — successor to `/prepare-for-review` |
-| [`/pr-layer-map`](pr-layer-map/SKILL.md) | Generate a Mermaid stack diagram of which FormSG layers a PR touches — paste-ready for a GitHub PR description |
+| [`/make-pr`](make-pr/SKILL.md) | Write a PR body a human can understand at a glance: problem, before/after visuals, and captured evidence that the change works. Successor to `/prepare-for-review` |
 | [`/to-issues`](to-issues/SKILL.md) | Break a plan or PRD into independently-grabbable vertical-slice issues on the project issue tracker |
 | [`/to-prd`](to-prd/SKILL.md) | Turn conversation context into a PRD and publish it to the issue tracker |
 | [`/grill-with-docs`](grill-with-docs/SKILL.md) | Stress-test a plan against the repo's CONTEXT.md and ADRs; updates documentation inline as decisions crystallise |
@@ -144,6 +144,7 @@ Runs four independent parallel sub-agents across the diff — Standards, Spec, A
 /concise                         # same body, concise bullets (add "stack" to slice first)
 
 /review                          # 4-axis review: Standards, Spec, Architecture, Divergent
+/review-loop                     # or: review → fix, 2 rounds, fresh reviewers each time
 
 # when reviewers comment:
 /concise reply <pr>              # one anchored, concise reply per open thread
