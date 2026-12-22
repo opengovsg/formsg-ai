@@ -1,6 +1,6 @@
 ---
 name: setup-formsg-ai-skills
-description: Sets up an `## Agent skills` block in AGENTS.md/CLAUDE.md and `docs/agents/` so the engineering skills know this repo's ticket tracker (GitHub or local markdown), triage label vocabulary, domain doc layout, and review-prep conventions (commit style and breadcrumb schema). Run before first use of `to-tickets`, `to-spec`, `tdd`, `improve-codebase-architecture`, `wayfinder`, or `prepare-for-review` — or if those skills appear to be missing context.
+description: Sets up an `## Agent skills` block in AGENTS.md/CLAUDE.md and `docs/agents/` so the engineering skills know this repo's ticket tracker (GitHub or local markdown), triage label vocabulary, domain doc layout, and review-prep conventions (commit style and breadcrumb schema). Run before first use of `to-tickets`, `to-spec`, `tdd`, `improve-codebase-architecture`, or `prepare-for-review` — or if those skills appear to be missing context.
 disable-model-invocation: true
 ---
 
